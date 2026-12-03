@@ -342,6 +342,23 @@ quelle consigliate, e si cambiano con una riga.
 | A78 | Le **ombre** sono quelle del Visore: le carte (le righe a riquadro, la griglia dell'orario) un'ombra morbida in basso (raggio 10, giù 4); quello che galleggia (fogli, avvisi) una più larga (raggio 16, giù 7). Il colore resta il token d'ombra dell'Agenda. | `--ag-shadow-*` in `tokens/space.css` |
 | A79 | Come nel Visore le cose **compaiono sfumando o scivolando, mai di colpo**: le righe di voti e impostazioni entrano a cascata, il dettaglio di una materia si apre scivolando, l'orario sfuma cambiando settimana, nel selettore a segmenti **la macchia scivola** sulla scelta nuova, e la media generale **corre** verso il numero nuovo cambiando periodo. Niente vibrazione: Safari su iPhone non la permette a una pagina web. | `components.css`, `slideSegments()` in `ui.js`, `grades-view.js` |
 
+### Chieste dall'utente il 3 dicembre 2026, nel dodicesimo giro
+
+| richiesta | decisione |
+|---|---|
+| poter modificare i voti | ogni voto della cronologia si tocca e apre il foglio di modifica (resta anche dalla materia aperta) |
+| vedere la cronologia in ordine di tempo, da un pulsante a sinistra della ✕ | il pulsante **Cronologia** nella testata dei voti apre i voti dal più recente |
+| un'aggiunta del voto più comoda | tutto in un foglio, più ordinato (scelto fra tre proposte) |
+
+**Assunzioni**
+
+| # | assunzione | come si ribalta |
+|---|---|---|
+| A80 | La cronologia è un livello suo sopra i voti: **tutti i voti dell'anno scolastico**, dal più recente, divisi per mese. Ogni riga dice materia, giorno, teoria o laboratorio, e il voto a destra (rosso sotto il 6, A70). Non segue il periodo scelto nei voti: i mesi dicono già il quadrimestre. | `renderHistory()` in `grades-view.js` |
+| A81 | Nel foglio i diciassette voti sono una **griglia di sei colonne** di caselle uguali, e la materia scelta colora il voto scelto. | `formSheet()`, `.ag-grades__values` |
+| A82 | Il giorno si sceglie con tre chip: **Oggi**, **Ieri** (se è dentro l'anno scolastico) e **Un altro giorno…**, che apre il calendario e poi mostra il giorno scelto. | `formSheet()` |
+| A83 | **Salva** e **Annulla** stanno in fondo al foglio e restano visibili anche scorrendo; in modifica **Elimina** sta sopra di loro, più piccolo, con la sua conferma (regola 4). | `.ag-sheet__foot` |
+
 Rimasta aperta e **non** decisa: la forma definitiva dell'ambito privato
 (vedi §6.4). Il nome dell'app non è più in questa lista.
 
@@ -400,10 +417,10 @@ Il progetto sta **alla radice della repo** (decisione dell'utente): la repo
     browser/                    prove che guidano l'app in un browser vero
                                 (servono Playwright: vedi test/browser/LEGGIMI.md)
       audit.mjs                 il controllo dei contrasti sulla pagina renderizzata
-      contrasti.mjs             lo passa su quindici schermate dell'app, nei due temi
+      contrasti.mjs             lo passa su diciassette schermate dell'app, nei due temi
       cattura-schermate.mjs     salva il markup vero dell'app, per il confronto palette
       confronto-palette.mjs     guarda le palette candidate e le verifica
-      percorso-base.mjs         il giro completo: orario, impostazioni, voti, movimento
+      percorso-base.mjs         il giro completo: orario, impostazioni, voti, cronologia, movimento
       copia-offline.mjs         copia di sicurezza, funzionamento offline
       riferimento.mjs           la pagina di riferimento dei componenti
   tools/                        strumenti di progetto, non finiscono nell'app

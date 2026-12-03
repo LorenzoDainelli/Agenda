@@ -139,6 +139,7 @@ function openGrades() {
 
 function bindChrome() {
   el("open-grades").addEventListener("click", openGrades);
+  el("open-history").addEventListener("click", () => gradesView.openHistory());
   el("open-settings").addEventListener("click", openSettings);
   el("settings-back").addEventListener("click", () => settings.back());
   el("backup-save").addEventListener("click", async () => {

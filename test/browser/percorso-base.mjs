@@ -248,6 +248,41 @@ await page.locator('#sheet-body [data-f-act="delete"]').click(); await page.wait
 check("eliminare chiede conferma, con voto e materia", (await txt("#sheet-body .ag-sheet__title")).includes("Matematica"), await txt("#sheet-body .ag-sheet__title"));
 await page.locator('#sheet-body [data-act="yes"]').click(); await page.waitForTimeout(250);
 check("e poi lo toglie", (await voti()).length === 2);
+
+console.log("\n== la cronologia e la modifica (A80–A83) ==");
+// un voto di qualche giorno prima, scelto col calendario: in cronologia
+// deve finire sotto quelli di oggi
+await page.click("#gr-add"); await page.waitForTimeout(500);
+await page.locator('#sheet-body [data-f-subject="s-stor"]').click(); await page.waitForTimeout(150);
+await page.locator('#sheet-body [data-f-value="4"]').click(); await page.waitForTimeout(150);
+check("il giorno parte da «Oggi»", (await page.getAttribute('#sheet-body [data-f-day="2026-09-21"]', "aria-pressed")) === "true"
+      && (await txt('#sheet-body [data-f-day="2026-09-21"]')) === "Oggi");
+await page.locator("#sheet-body [data-f-date]").click(); await page.waitForTimeout(300);
+await page.locator('#sheet-body [data-pick="2026-09-15"]').click(); await page.waitForTimeout(400);
+check("un altro giorno scelto dal calendario si legge sul suo chip", (await txt("#sheet-body [data-f-date]")) === "15 set", await txt("#sheet-body [data-f-date]"));
+check("i voti sono una griglia di sei colonne", await page.evaluate(() =>
+  getComputedStyle(document.querySelector(".ag-grades__values")).gridTemplateColumns.split(" ").length) === 6);
+check("Salva resta in vista in fondo al foglio", await page.evaluate(() => {
+  const foot = document.querySelector("#sheet .ag-sheet__foot").getBoundingClientRect();
+  return foot.bottom <= window.innerHeight + 1 && getComputedStyle(document.querySelector("#sheet .ag-sheet__foot")).position === "sticky";
+}));
+await page.locator('#sheet-body [data-f-act="save"]').click(); await page.waitForTimeout(400);
+await page.click("#open-history"); await page.waitForTimeout(500);
+const cronologia = await page.evaluate(() => [...document.querySelectorAll("#history-body [data-history]")]
+  .map((r) => r.querySelector(".ag-grades__when").textContent.trim()));
+check("la cronologia va dal più recente", cronologia.length === 3 && cronologia.at(-1).startsWith("15 set"), cronologia.join(" | "));
+check("divisa per mese", (await all("#history-body .ag-group__label")).join("|") === "settembre 2026", (await all("#history-body .ag-group__label")).join("|"));
+const storia = await page.evaluate(() => JSON.parse(localStorage.getItem("agenda:grades")).items.find((g) => g.subjectId === "s-stor").id);
+await page.click(`[data-history="${storia}"]`); await page.waitForTimeout(500);
+check("toccando un voto si apre la modifica", (await txt("#sheet-body .ag-sheet__title")) === "Modifica voto"
+      && (await page.getAttribute('#sheet-body [data-f-value="4"]', "aria-pressed")) === "true");
+await page.locator('#sheet-body [data-f-value="6.5"]').click(); await page.waitForTimeout(150);
+await page.locator('#sheet-body [data-f-act="save"]').click(); await page.waitForTimeout(400);
+check("la modifica si salva sullo stesso voto", await page.evaluate((id) =>
+  JSON.parse(localStorage.getItem("agenda:grades")).items.find((g) => g.id === id).value, storia) === 6.5
+  && (await voti()).length === 3);
+check("e la cronologia si aggiorna", (await txt(`[data-history="${storia}"] .ag-grades__avg`)) === "6,5");
+await page.click('[data-close="history-layer"]'); await page.waitForTimeout(400);
 await page.click('[data-close="grades-layer"]'); await page.waitForTimeout(200);
 
 console.log("\n== tema scuro ==");
