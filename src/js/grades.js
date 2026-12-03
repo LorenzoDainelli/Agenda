@@ -86,8 +86,11 @@ export function average(values) {
 /** I voti di un periodo dell'anno scolastico, dal più recente. */
 export function inPeriod(grades, year, period) {
   const { from, to } = rangeOf(year, period);
+  // girati prima di ordinare: a parità di giorno resta in cima l'ultimo
+  // inserito, che è quello che ci si aspetta di trovare appena salvato
   return grades
     .filter((g) => g.date >= from && g.date <= to)
+    .reverse()
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 

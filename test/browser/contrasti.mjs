@@ -1,6 +1,6 @@
 /* Verifica dei contrasti sulla pagina renderizzata, non sui numeri dei token.
  *
- * Guida l'app nei due temi e su quindici schermate, e su ognuna passa il
+ * Guida l'app nei due temi e su diciassette schermate, e su ognuna passa il
  * controllo di audit.mjs. Quello che trova qui e non nei token è la differenza
  * fra un numero scritto in un commento e un pixel disegnato davvero.
  */
@@ -44,9 +44,13 @@ const scenari = [
   ["voti, inserire", async () => { await page.click("#gr-add"); await fermo();
     await page.locator('#sheet-body [data-f-subject="s-mattone"]').click(); await page.waitForTimeout(200);
     await page.locator('#sheet-body [data-f-value="5.5"]').click(); await fermo(); }],
+  ["cronologia", async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    await page.click("#open-history"); await fermo(); }],
+  ["cronologia, modifica", async () => { await page.click('[data-history="g-3"]'); await fermo(); }],
   ["voti, il giorno", async () => { await page.locator("#sheet-body [data-f-date]").click(); await fermo(); }],
   // l'avviso a pillola (A77), sopra l'orario
   ["avviso", async () => { await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+    await page.click('[data-close="history-layer"]'); await page.waitForTimeout(400);
     await page.click('[data-close="grades-layer"]'); await page.waitForTimeout(400);
     await page.evaluate(async () => (await import("./js/ui.js")).toast("Voto salvato")); await fermo(); }],
   // l'orario definitivo, che si guarda e basta

@@ -1331,6 +1331,22 @@ button.ag-row { width: 100%; text-align: start; }
   gap: var(--ag-space-3);
 }
 
+/* Il fondo di un foglio lungo (A83): Annulla e Salva restano in vista anche
+   scorrendo. Lo stesso fondo del foglio, così il contenuto ci passa sotto, e
+   una riga sottile sopra per dire dove finisce la parte che scorre. */
+.ag-sheet__foot {
+  position: sticky;
+  bottom: calc(-1 * max(var(--ag-space-5), env(safe-area-inset-bottom)));
+  margin-inline: calc(-1 * var(--ag-gutter));
+  margin-bottom: calc(-1 * max(var(--ag-space-5), env(safe-area-inset-bottom)));
+  padding: var(--ag-space-3) var(--ag-gutter) max(var(--ag-space-5), env(safe-area-inset-bottom));
+  background: var(--ag-bg);
+  box-shadow: 0 -1px 0 var(--ag-hairline);
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--ag-space-3);
+}
+
 .ag-sheet__title {
   margin: 0;
   font-size: var(--ag-size-md);
@@ -1929,8 +1945,29 @@ button.ag-row { width: 100%; text-align: start; }
 
 .ag-grades__when { font-size: var(--ag-size-sm); color: var(--ag-text-muted); }
 
-/* I diciassette voti: chip tutti uguali, così si leggono come una tastiera. */
-.ag-grades__values .ag-chip { min-width: var(--ag-touch-min); justify-content: center; padding-inline: var(--ag-space-2); }
+/* I diciassette voti: una griglia di sei colonne di caselle uguali, che si
+   legge come un tastierino (A81). Il voto scelto prende il colore della
+   materia: --ag-chip-ink su --ag-chip-soft, lo stesso rapporto misurato nei
+   token di materia, come i chip delle materie sopra. */
+.ag-grades__values {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ag-space-2);
+}
+.ag-grades__values .ag-chip {
+  justify-content: center;
+  padding-inline: 0;
+  font-size: var(--ag-size-md);
+  font-weight: var(--ag-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Una riga della cronologia (A80): la materia sopra, il giorno sotto, il
+   voto a destra. Il giorno è --ag-text-muted su --ag-surface: 5.31:1 nel
+   chiaro e 7.34:1 nello scuro. */
+.ag-grades__entry { padding-block: var(--ag-space-2); }
+.ag-grades__entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ag-grades__avg--entry { font-size: var(--ag-size-lg); }
 
 /* ── Movimento del Visore (A76–A79) ─────────────────────────────────
  *
